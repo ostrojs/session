@@ -47,6 +47,12 @@ class SessionStarter {
                 return;
             }
             ended = true;
+            response.__ended = true;
+            response.writableEnded = true;
+            if (response.rawResponse) {
+                response.rawResponse.__ended = true;
+                response.rawResponse.writableEnded = true;
+            }
             this.#closeSession(request, response, (err: any) => {
                 if (err) {
                     return next(new SessionStoreException(err));
