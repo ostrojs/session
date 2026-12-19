@@ -1,66 +1,66 @@
 {
-    "name": "@ostro/session",
-    "version": "2.0.0",
-    "description": "Session module for OstroJS",
-    "scripts": {
-        "build": "npm run lint:check && rm -rf build && ostro-build --prepare",
-        "prepublishOnly": "npm run build",
-        "test": "jest",
-        "clean": "rm -rf build coverage",
-        "lint:check": "tsc --noEmit"
+  "name": "@ostro/session",
+  "version": "2.0.0",
+  "description": "Session module for OstroJS",
+  "scripts": {
+    "build": "npm run lint:check && rm -rf build && ostro-build --prepare",
+    "prepublishOnly": "npm run build",
+    "test": "jest",
+    "clean": "rm -rf build coverage",
+    "lint:check": "tsc --noEmit"
+  },
+  "main": "sessionManager.js",
+  "types": ".typed/sessionManager.d.ts",
+  "exports": {
+    ".": {
+      "types": "./.typed/sessionManager.d.ts",
+      "default": "./sessionManager.js"
     },
-    "main": "sessionManager.js",
-    "types": ".typed/sessionManager.d.ts",
-    "exports": {
-        ".": {
-            "types": "./.typed/sessionManager.d.ts",
-            "default": "./sessionManager.js"
-        },
-        "./*": {
-            "types": "./.typed/*.d.ts",
-            "default": "./*.js"
-        }
-    },
-    "dependencies": {
-        "@ostro/console": "^2.0.0",
-        "@ostro/contracts": "^2.0.0",
-        "@ostro/cookie": "^2.0.0",
-        "@ostro/support": "^2.0.0",
-        "cookie": "^0.7.2",
-        "cookie-signature": "^1.2.2",
-        "csrf": "^3.1.0",
-        "fs-extra": "^11.4.1",
-        "lodash": "^4.17.21",
-        "on-headers": "^1.1.0",
-        "proxy-addr": "^2.0.8",
-        "uid-safe": "^2.1.5"
-    },
-    "engines": {
-        "node": ">=22.0.0"
-    },
-    "engineStrict": true,
-    "keywords": [
-        "session",
-        "nodejs http session",
-        "cookie session"
-    ],
-    "author": "amar",
-    "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/ostrojs/session.git"
-    },
-    "bugs": {
-        "url": "https://github.com/ostrojs/session/issues"
-    },
-    "homepage": "https://github.com/ostrojs/session#readme",
-    "devDependencies": {
-        "@ostro/builder": "^2.0.0",
-        "@types/jest": "^30.0.0",
-        "@types/node": "^22.0.0",
-        "jest": "^30.5.2",
-        "ts-jest": "^29.4.15",
-        "ts-node": "^10.9.2",
-        "typescript": "^5.8.0"
+    "./*": {
+      "types": "./.typed/*.d.ts",
+      "default": "./*.js"
     }
+  },
+  "dependencies": {
+    "@ostro/console": "^2.0.0",
+    "@ostro/contracts": "^2.0.0",
+    "@ostro/cookie": "^2.0.0",
+    "@ostro/support": "^2.0.0",
+    "cookie": "^0.7.2",
+    "cookie-signature": "^1.2.2",
+    "csrf": "^3.1.0",
+    "fs-extra": "^11.4.1",
+    "lodash": "^4.17.21",
+    "on-headers": "^1.1.0",
+    "proxy-addr": "^2.0.8",
+    "uid-safe": "^2.1.5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "engineStrict": true,
+  "keywords": [
+    "session",
+    "nodejs http session",
+    "cookie session"
+  ],
+  "author": "OstroJS Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ostrojs/session.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ostrojs/session/issues"
+  },
+  "homepage": "https://github.com/ostrojs/session#readme",
+  "devDependencies": {
+    "@ostro/builder": "^2.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.0"
+  }
 }
