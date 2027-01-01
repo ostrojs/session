@@ -233,6 +233,86 @@ describe('Session', () => {
         expect(session.get('__flash.__new')).toContain('k2');
     });
 
+    describe('flash data across requests', () => {
+        // Model storage serialization: each request gets a fresh copy of the
+        // attributes actually written by the previous request's save().
+        function nextRequest(session) {
+            const saved = jest.fn();
+            session.save(saved);
+            expect(saved).toHaveBeenCalledWith(null, true);
+            const [sid, attributes] = mockHandler.write.mock.lastCall;
+            expect(sid).toBe(session.getId());
+            return new Session(mockHandler, structuredClone(attributes), sid, mockResponse);
+        }
+
+        test('reflashing the same key replaces its value and expires other old keys', () => {
+            let session = new Session(mockHandler, null, 'sid_1', mockResponse);
+            session.put('user', 'Alice');
+            session.flash({ notice: 'first', stale: 'remove me' });
+            session.flash('notice', 'updated');
+
+            session = nextRequest(session);
+            expect(session.existed).toBe(true);
+            expect(session.get('notice')).toBe('updated');
+            expect(session.get('stale')).toBe('remove me');
+            expect(session.get('__flash.__old')).toEqual(['notice', 'stale']);
+
+            session.flash('notice', 'again');
+            session = nextRequest(session);
+            expect(session.get('notice')).toBe('again');
+            expect(session.has('stale')).toBe(false);
+            expect(session.get('__flash.__old')).toEqual(['notice']);
+
+            session = nextRequest(session);
+            expect(session.has('notice')).toBe(false);
+            expect(session.get('user')).toBe('Alice');
+        });
+
+        test('reflash retains all old keys together with new ones for one more request', () => {
+            let session = new Session(mockHandler, null, 'sid_1', mockResponse);
+            session.flash({ notice: 'saved', warning: 'check' });
+            session = nextRequest(session);
+
+            session.flash('newNotice', 'new');
+            session.reflash();
+            session.reflash();
+            session = nextRequest(session);
+            expect(session.get('notice')).toBe('saved');
+            expect(session.get('warning')).toBe('check');
+            expect(session.get('newNotice')).toBe('new');
+            expect(session.get('__flash.__old')).toEqual(['newNotice', 'notice', 'warning']);
+
+            session = nextRequest(session);
+            expect(session.has('notice')).toBe(false);
+            expect(session.has('warning')).toBe(false);
+            expect(session.has('newNotice')).toBe(false);
+        });
+
+        test('keep retains only selected old keys without extending unselected ones', () => {
+            let session = new Session(mockHandler, null, 'sid_1', mockResponse);
+            session.flash({ first: 'one', second: 'two', third: 'three', discard: 'old' });
+            session = nextRequest(session);
+
+            session.keep(['first', 'second']);
+            session.keep('third');
+            session.keep('first');
+            session.flash('fresh', 'new');
+            session = nextRequest(session);
+            expect(session.get('first')).toBe('one');
+            expect(session.get('second')).toBe('two');
+            expect(session.get('third')).toBe('three');
+            expect(session.has('discard')).toBe(false);
+            expect(session.get('fresh')).toBe('new');
+            expect(session.get('__flash.__old')).toEqual(['first', 'second', 'third', 'fresh']);
+
+            session = nextRequest(session);
+            expect(session.has('first')).toBe(false);
+            expect(session.has('second')).toBe(false);
+            expect(session.has('third')).toBe(false);
+            expect(session.has('fresh')).toBe(false);
+        });
+    });
+
     test('merge ignores data that is neither array nor plain object', () => {
         const session = new Session(mockHandler, null, 'sid_1', mockResponse);
         session.put('num', 123);
